@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Darshan M — DevOps Engineer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #10151B;
+    --surface: #171E27;
+    --surface-2: #1D2530;
+    --border: #2A3340;
+    --border-soft: #232B36;
+    --text: #E7ECF2;
+    --text-dim: #8996A6;
+    --text-faint: #5C6779;
+    --amber: #E8963E;
+    --amber-dim: #6B4A24;
+    --green: #4FBD79;
+    --green-dim: #234630;
+    --cyan: #4FB8D6;
+    --cyan-dim: #1E3A42;
+    --mono: 'JetBrains Mono', monospace;
+    --sans: 'Inter', sans-serif;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--sans);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{ background:var(--amber-dim); color:var(--text); }
+
+  a{ color:var(--cyan); text-decoration:none; }
+  a:hover{ text-decoration:underline; }
+
+  .wrap{ max-width:880px; margin:0 auto; padding:0 24px; }
+
+  /* ---------- Pipeline nav ---------- */
+  #pipeline{
+    position:sticky; top:0; z-index:50;
+    background:rgba(16,21,27,0.92);
+    backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--border-soft);
+  }
+  .pipeline-inner{
+    max-width:880px; margin:0 auto; padding:14px 24px;
+    display:flex; align-items:center; gap:0; overflow-x:auto;
+  }
+  .pstage{
+    display:flex; align-items:center; gap:8px;
+    font-family:var(--mono); font-size:11px; letter-spacing:0.03em;
+    color:var(--text-faint);
+    background:none; border:none; cursor:pointer;
+    padding:6px 10px; white-space:nowrap;
+    transition:color .2s;
+  }
+  .pstage:hover{ color:var(--text-dim); }
+  .pstage .dot{
+    width:8px; height:8px; border-radius:50%;
+    border:1.5px solid var(--text-faint);
+    flex-shrink:0; transition:all .25s;
+  }
+  .pstage.active{ color:var(--text); }
+  .pstage.active .dot{ border-color:var(--amber); background:var(--amber); }
+  .pstage.done .dot{ border-color:var(--green); background:var(--green); }
+  .pstage.done{ color:var(--text-dim); }
+  .pline{
+    width:22px; height:1px; background:var(--border);
+    flex-shrink:0;
+  }
+  .pline.done{ background:var(--green-dim); }
+
+  /* ---------- Hero ---------- */
+  .hero{ padding:72px 0 48px; }
+  .terminal{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:8px;
+    overflow:hidden;
+  }
+  .term-bar{
+    display:flex; align-items:center; gap:8px;
+    padding:10px 14px; background:var(--surface-2);
+    border-bottom:1px solid var(--border);
+  }
+  .term-dot{ width:10px; height:10px; border-radius:50%; }
+  .term-body{
+    padding:22px 24px 26px;
+    font-family:var(--mono); font-size:14px;
+    color:var(--text-dim);
+  }
+  .term-line{ margin-bottom:4px; }
+  .prompt{ color:var(--green); }
+  .path{ color:var(--cyan); }
+  .cmd{ color:var(--text); }
+  .out-name{
+    font-size:28px; font-weight:700; color:var(--text);
+    font-family:var(--mono); margin:14px 0 4px;
+  }
+  .out-role{ color:var(--amber); font-size:15px; margin-bottom:14px; }
+  .caret{
+    display:inline-block; width:8px; height:16px;
+    background:var(--amber); vertical-align:-3px;
+    animation:blink 1s step-end infinite;
+  }
+  @keyframes blink{ 50%{ opacity:0; } }
+  .contact-row{
+    display:flex; flex-wrap:wrap; gap:16px; margin-top:16px;
+    font-size:13px;
+  }
+  .contact-row a{ color:var(--text-dim); }
+  .contact-row a:hover{ color:var(--cyan); }
+  .contact-row span.k{ color:var(--text-faint); }
+
+  /* ---------- Sections ---------- */
+  section{ padding:56px 0; border-bottom:1px solid var(--border-soft); }
+  section:last-of-type{ border-bottom:none; }
+  .eyebrow{
+    font-family:var(--mono); font-size:12px; letter-spacing:0.08em;
+    color:var(--amber); text-transform:uppercase; margin-bottom:6px;
+    display:flex; align-items:center; gap:8px;
+  }
+  .eyebrow::before{ content:'#'; color:var(--text-faint); }
+  h2{
+    font-size:22px; font-weight:600; margin-bottom:22px;
+    font-family:var(--sans); color:var(--text);
+  }
+  .summary-text{
+    font-size:16px; color:var(--text-dim); max-width:640px;
+    border-left:2px solid var(--border); padding-left:18px;
+  }
+
+  /* ---------- Experience (git log) ---------- */
+  .commit{
+    position:relative; padding-left:28px; padding-bottom:36px;
+  }
+  .commit:last-child{ padding-bottom:0; }
+  .commit::before{
+    content:''; position:absolute; left:5px; top:6px; bottom:-8px;
+    width:1px; background:var(--border);
+  }
+  .commit:last-child::before{ display:none; }
+  .commit-dot{
+    position:absolute; left:0; top:4px;
+    width:11px; height:11px; border-radius:50%;
+    background:var(--surface); border:2px solid var(--amber);
+  }
+  .commit-head{
+    display:flex; flex-wrap:wrap; align-items:baseline; gap:10px;
+    margin-bottom:4px;
+  }
+  .commit-hash{ font-family:var(--mono); font-size:12px; color:var(--cyan); }
+  .commit-title{ font-size:16px; font-weight:600; color:var(--text); }
+  .commit-meta{ font-size:13px; color:var(--text-faint); margin-bottom:10px; }
+  .commit-body{ font-size:14px; color:var(--text-dim); }
+  .commit-body li{ list-style:none; position:relative; padding-left:16px; margin-bottom:6px; }
+  .commit-body li::before{ content:'+'; position:absolute; left:0; color:var(--green); font-family:var(--mono); }
+
+  /* ---------- Achievements ---------- */
+  .ach-grid{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .ach-card{
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:8px; padding:18px 20px;
+  }
+  .ach-tag{
+    font-family:var(--mono); font-size:11px; color:var(--green);
+    background:var(--green-dim); display:inline-block;
+    padding:2px 8px; border-radius:4px; margin-bottom:10px;
+  }
+  .ach-card h3{ font-size:15px; font-weight:600; margin-bottom:6px; }
+  .ach-card p{ font-size:13.5px; color:var(--text-dim); }
+
+  /* ---------- Projects (containers) ---------- */
+  .proj-grid{ display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .proj-card{
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:8px; overflow:hidden;
+  }
+  .proj-head{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:10px 16px; background:var(--surface-2);
+    border-bottom:1px solid var(--border);
+    font-family:var(--mono); font-size:11px; color:var(--text-faint);
+  }
+  .proj-status{
+    color:var(--green); display:flex; align-items:center; gap:5px;
+  }
+  .proj-status::before{ content:''; width:6px; height:6px; border-radius:50%; background:var(--green); }
+  .proj-body{ padding:16px; }
+  .proj-body h3{ font-size:15px; font-weight:600; margin-bottom:6px; }
+  .proj-body p{ font-size:13.5px; color:var(--text-dim); margin-bottom:12px; }
+  .proj-tags{ display:flex; flex-wrap:wrap; gap:6px; }
+  .proj-tag{
+    font-family:var(--mono); font-size:11px; color:var(--cyan);
+    background:var(--cyan-dim); padding:2px 8px; border-radius:4px;
+  }
+
+  /* ---------- Skills ---------- */
+  .skill-group{ margin-bottom:20px; }
+  .skill-group:last-child{ margin-bottom:0; }
+  .skill-label{
+    font-family:var(--mono); font-size:11px; color:var(--text-faint);
+    text-transform:uppercase; letter-spacing:0.05em; margin-bottom:10px;
+  }
+  .chip-row{ display:flex; flex-wrap:wrap; gap:8px; }
+  .chip{
+    font-family:var(--mono); font-size:12px; color:var(--text-dim);
+    background:var(--surface-2); border:1px solid var(--border);
+    padding:5px 11px; border-radius:5px;
+  }
+  .chip b{ color:var(--amber); font-weight:500; }
+
+  /* ---------- Certs & education ---------- */
+  .cert-row{ display:flex; flex-wrap:wrap; gap:14px; }
+  .cert-badge{
+    display:flex; align-items:center; gap:10px;
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:8px; padding:12px 16px; flex:1; min-width:240px;
+  }
+  .cert-icon{
+    width:32px; height:32px; border-radius:6px; flex-shrink:0;
+    background:var(--amber-dim); color:var(--amber);
+    display:flex; align-items:center; justify-content:center;
+    font-family:var(--mono); font-size:13px; font-weight:700;
+  }
+  .cert-badge h4{ font-size:13.5px; font-weight:600; margin-bottom:2px; }
+  .cert-badge p{ font-size:12px; color:var(--text-faint); }
+
+  .edu-item{ display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid var(--border-soft); font-size:14px; }
+  .edu-item:last-child{ border-bottom:none; }
+  .edu-item .school{ color:var(--text); font-weight:500; }
+  .edu-item .deg{ color:var(--text-dim); font-size:12.5px; }
+  .edu-item .when{ color:var(--text-faint); font-family:var(--mono); font-size:12px; }
+
+  /* ---------- Footer / contact ---------- */
+  footer{ padding:56px 0 72px; }
+  .foot-term{ font-family:var(--mono); font-size:14px; color:var(--text-dim); }
+  .foot-term .prompt{ color:var(--green); }
+  .foot-links{ margin-top:18px; display:flex; flex-wrap:wrap; gap:20px; }
+  .foot-links a{ font-size:13.5px; color:var(--text-dim); display:flex; align-items:center; gap:6px; }
+  .foot-links a:hover{ color:var(--cyan); }
+  .copy-btn{
+    font-family:var(--mono); font-size:12px; color:var(--text-faint);
+    background:none; border:1px solid var(--border); border-radius:4px;
+    padding:3px 9px; cursor:pointer; margin-left:8px;
+  }
+  .copy-btn:hover{ border-color:var(--cyan); color:var(--cyan); }
+  .foot-note{ margin-top:40px; font-size:12px; color:var(--text-faint); font-family:var(--mono); }
+
+  @media (max-width:640px){
+    .ach-grid, .proj-grid{ grid-template-columns:1fr; }
+    .hero{ padding:48px 0 32px; }
+    .out-name{ font-size:22px; }
+    h2{ font-size:19px; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior:auto; }
+    .caret{ animation:none; }
+  }
+</style>
+</head>
+<body>
+
+<nav id="pipeline">
+  <div class="pipeline-inner" id="pipeline-inner">
+    <button class="pstage" data-target="summary"><span class="dot"></span>summary</button>
+    <div class="pline"></div>
+    <button class="pstage" data-target="experience"><span class="dot"></span>experience</button>
+    <div class="pline"></div>
+    <button class="pstage" data-target="projects"><span class="dot"></span>projects</button>
+    <div class="pline"></div>
+    <button class="pstage" data-target="skills"><span class="dot"></span>skills</button>
+    <div class="pline"></div>
+    <button class="pstage" data-target="certs"><span class="dot"></span>certs</button>
+    <div class="pline"></div>
+    <button class="pstage" data-target="contact"><span class="dot"></span>contact</button>
+  </div>
+</nav>
+
+<div class="wrap">
+
+  <div class="hero">
+    <div class="terminal">
+      <div class="term-bar">
+        <div class="term-dot" style="background:#E8963E"></div>
+        <div class="term-dot" style="background:var(--text-faint)"></div>
+        <div class="term-dot" style="background:var(--text-faint)"></div>
+      </div>
+      <div class="term-body">
+        <div class="term-line"><span class="prompt">darshan@bengaluru</span>:<span class="path">~</span>$ <span class="cmd">whoami</span></div>
+        <div class="out-name">Darshan M<span class="caret"></span></div>
+        <div class="out-role">DevOps Engineer — Linux · CI/CD · Kubernetes · Automation</div>
+        <div class="term-line" style="margin-top:14px;"><span class="prompt">darshan@bengaluru</span>:<span class="path">~</span>$ <span class="cmd">cat summary.txt</span></div>
+        <div class="term-line" style="color:var(--text-dim); margin-top:6px;">
+          3+ years hardening Linux infrastructure and building automation that
+          replaces manual ops work — from Jenkins pipelines to Terraform-provisioned
+          EKS clusters and full-stack observability with Prometheus, Loki and ELK.
+        </div>
+        <div class="contact-row">
+          <a href="tel:8867026854"><span class="k">tel:</span> 8867026854</a>
+          <a href="mailto:darshanacharya240@gmail.com"><span class="k">mail:</span> darshanacharya240@gmail.com</a>
+          <a href="https://www.linkedin.com/in/darshan-m-04644124a" target="_blank" rel="noopener"><span class="k">in:</span> darshan-m</a>
+          <a href="https://github.com/darshan-autoops" target="_blank" rel="noopener"><span class="k">gh:</span> darshan-autoops</a>
+          <span><span class="k">loc:</span> Bengaluru, IN</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section id="summary">
+    <div class="eyebrow">summary</div>
+    <h2>What I do</h2>
+    <p class="summary-text">
+      I specialize in Linux system administration, network management and
+      automation scripting, with hands-on experience setting up CI/CD pipelines
+      and using tools like Jenkins to streamline software delivery. I focus on
+      improving system efficiency and adopting cloud and AI-assisted tooling to
+      support business operations.
+    </p>
+  </section>
+
+  <section id="experience">
+    <div class="eyebrow">experience</div>
+    <h2>Commit history</h2>
+
+    <div class="commit">
+      <div class="commit-dot"></div>
+      <div class="commit-head">
+        <span class="commit-hash">a1f92c3</span>
+        <span class="commit-title">DevOps Engineer — BMTC (Government Project)</span>
+      </div>
+      <div class="commit-meta">Transportation systems · Bengaluru · 10/2024 – Present</div>
+      <ul class="commit-body">
+        <li>Implemented CI/CD pipelines using Jenkins and GitHub Actions for automated deployment</li>
+        <li>Built and managed GPU-based Linux servers across remote locations via SSH</li>
+        <li>Used GitHub Copilot to streamline scripting and infrastructure automation</li>
+        <li>Developed a DevSecOps pipeline with SonarQube, OWASP and Trivy for security checks</li>
+        <li>Automated usage reporting with Bash scripts and S3 integration</li>
+        <li>Provisioned EKS clusters using Terraform and managed Kubernetes resources</li>
+        <li>Set up centralized logging with ELK, Prometheus and Loki for EKS monitoring</li>
+        <li>Collaborated with cross-functional teams using Jira</li>
+      </ul>
+    </div>
+
+    <div class="commit">
+      <div class="commit-dot"></div>
+      <div class="commit-head">
+        <span class="commit-hash">7bd410e</span>
+        <span class="commit-title">Jr DevOps Engineer — El Camino Software Pvt Ltd</span>
+      </div>
+      <div class="commit-meta">Technology solutions · Bengaluru · 01/2023 – 09/2024</div>
+      <ul class="commit-body">
+        <li>Managed Linux servers and performed routine updates, patching and optimization</li>
+        <li>Handled network configurations including routers and switches for system connectivity</li>
+        <li>Managed development and release branches on Bitbucket for version control</li>
+        <li>Automated builds and deployments using Jenkins with a master-slave setup</li>
+        <li>Utilized AWS services (EC2, S3, IAM, VPC) to provision and manage cloud infrastructure</li>
+        <li>Deployed applications in Docker containers for environment management</li>
+        <li>Configured Nginx as a reverse proxy to route traffic</li>
+        <li>Wrote Ansible playbooks for server provisioning, patching and compliance</li>
+      </ul>
+    </div>
+
+    <div class="commit">
+      <div class="commit-dot"></div>
+      <div class="commit-head">
+        <span class="commit-hash">02c88aa</span>
+        <span class="commit-title">System Administrator — Arvind Mills Ltd</span>
+      </div>
+      <div class="commit-meta">Textile manufacturing · Bengaluru · 01/2018 – 07/2018</div>
+      <ul class="commit-body">
+        <li>Installed, configured and maintained Linux/Windows systems on servers and desktops</li>
+        <li>Monitored system uptime and performance across the network</li>
+        <li>Managed routers and switches for reliable network communication</li>
+        <li>Provided end-user support, resolving technical issues efficiently</li>
+        <li>Documented system configurations for future use</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="achievements">
+    <div class="eyebrow">key achievements</div>
+    <h2>What shipped</h2>
+    <div class="ach-grid">
+      <div class="ach-card">
+        <span class="ach-tag">✓ merged</span>
+        <h3>Automated maintenance tasks</h3>
+        <p>Boosted productivity by automating routine server maintenance tasks, leading to significant time savings.</p>
+      </div>
+      <div class="ach-card">
+        <span class="ach-tag">✓ merged</span>
+        <h3>Cost optimization</h3>
+        <p>Lowered infrastructure costs by implementing open-source tools and enforcing security best practices.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="projects">
+    <div class="eyebrow">projects</div>
+    <h2>Running containers</h2>
+    <div class="proj-grid">
+      <div class="proj-card">
+        <div class="proj-head">
+          <span>ai-assisted-devops</span>
+          <span class="proj-status">up</span>
+        </div>
+        <div class="proj-body">
+          <h3>AI-Assisted DevOps</h3>
+          <p>Integrating AI tools into DevOps workflows — implemented AI agents like GitHub Copilot, Ollama and Kubectl-AI to enhance infrastructure automation and streamline Kubernetes operations.</p>
+          <div class="proj-tags">
+            <span class="proj-tag">Copilot</span>
+            <span class="proj-tag">Ollama</span>
+            <span class="proj-tag">Kubectl-AI</span>
+            <span class="proj-tag">Kubernetes</span>
+          </div>
+        </div>
+      </div>
+      <div class="proj-card">
+        <div class="proj-head">
+          <span>ai-powered-monitoring</span>
+          <span class="proj-status">up</span>
+        </div>
+        <div class="proj-body">
+          <h3>AI-Powered Monitoring</h3>
+          <p>A monitoring solution to analyze real-time metrics in Linux environments — built an open-source stack for observability across services.</p>
+          <div class="proj-tags">
+            <span class="proj-tag">Prometheus</span>
+            <span class="proj-tag">Grafana</span>
+            <span class="proj-tag">Loki</span>
+            <span class="proj-tag">Alertmanager</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="skills">
+    <div class="eyebrow">skills</div>
+    <h2>Environment variables</h2>
+
+    <div class="skill-group">
+      <div class="skill-label">cloud & infra</div>
+      <div class="chip-row">
+        <span class="chip"><b>aws</b>:ec2</span>
+        <span class="chip"><b>aws</b>:s3</span>
+        <span class="chip"><b>aws</b>:iam</span>
+        <span class="chip"><b>aws</b>:vpc</span>
+        <span class="chip">terraform</span>
+        <span class="chip">iac</span>
+      </div>
+    </div>
+
+    <div class="skill-group">
+      <div class="skill-label">containers & orchestration</div>
+      <div class="chip-row">
+        <span class="chip">docker</span>
+        <span class="chip">containerization</span>
+        <span class="chip">kubernetes</span>
+        <span class="chip">eks</span>
+        <span class="chip">nginx</span>
+      </div>
+    </div>
+
+    <div class="skill-group">
+      <div class="skill-label">ci/cd & automation</div>
+      <div class="chip-row">
+        <span class="chip">jenkins</span>
+        <span class="chip">git</span>
+        <span class="chip">github</span>
+        <span class="chip">ansible</span>
+        <span class="chip">bash</span>
+        <span class="chip">python scripting</span>
+      </div>
+    </div>
+
+    <div class="skill-group">
+      <div class="skill-label">security</div>
+      <div class="chip-row">
+        <span class="chip">devsecops</span>
+        <span class="chip">owasp</span>
+        <span class="chip">sonarqube</span>
+        <span class="chip">openssl</span>
+        <span class="chip">ssh</span>
+      </div>
+    </div>
+
+    <div class="skill-group">
+      <div class="skill-label">monitoring & observability</div>
+      <div class="chip-row">
+        <span class="chip">prometheus</span>
+        <span class="chip">grafana</span>
+        <span class="chip">elk stack</span>
+      </div>
+    </div>
+
+    <div class="skill-group">
+      <div class="skill-label">systems & networking</div>
+      <div class="chip-row">
+        <span class="chip">linux servers</span>
+        <span class="chip">windows</span>
+        <span class="chip">routers</span>
+        <span class="chip">switches</span>
+        <span class="chip">jira</span>
+        <span class="chip">java</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="certs">
+    <div class="eyebrow">certifications</div>
+    <h2>Signed & verified</h2>
+    <div class="cert-row">
+      <div class="cert-badge">
+        <div class="cert-icon">AWS</div>
+        <div>
+          <h4>AWS Certified Cloud Practitioner</h4>
+          <p>Foundational knowledge of AWS Cloud services</p>
+        </div>
+      </div>
+      <div class="cert-badge">
+        <div class="cert-icon">J2</div>
+        <div>
+          <h4>Java J2EE Certification</h4>
+          <p>Java programming and J2EE technologies</p>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:32px;">
+      <div class="skill-label" style="margin-bottom:12px;">education</div>
+      <div class="edu-item">
+        <div>
+          <div class="school">Bachelor of Engineering</div>
+          <div class="deg">Don Bosco Institute of Technology, VTU · Bengaluru</div>
+        </div>
+        <div class="when">09/2019 – 08/2022</div>
+      </div>
+      <div class="edu-item">
+        <div>
+          <div class="school">Diploma in Computer Science</div>
+          <div class="deg">BES Institute of Technology, DTE · Bengaluru</div>
+        </div>
+        <div class="when">07/2015 – 05/2019</div>
+      </div>
+    </div>
+  </section>
+
+  <footer id="contact">
+    <div class="eyebrow">contact</div>
+    <h2>Deploy a conversation</h2>
+    <div class="foot-term">
+      <span class="prompt">darshan@bengaluru</span>:~$ ./reach_me.sh --channel=any
+    </div>
+    <div class="foot-links">
+      <a href="mailto:darshanacharya240@gmail.com">darshanacharya240@gmail.com
+        <button class="copy-btn" data-copy="darshanacharya240@gmail.com">copy</button>
+      </a>
+      <a href="tel:8867026854">8867026854</a>
+      <a href="https://www.linkedin.com/in/darshan-m-04644124a" target="_blank" rel="noopener">LinkedIn ↗</a>
+      <a href="https://github.com/darshan-autoops" target="_blank" rel="noopener">GitHub ↗</a>
+    </div>
+    <div class="foot-note">build #142 · last deployed 07/2026 · Bengaluru, IN</div>
+  </footer>
+
+</div>
+
+<script>
+  document.querySelectorAll('.pstage').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var el = document.getElementById(btn.dataset.target);
+      if(el){ el.scrollIntoView({behavior:'smooth', block:'start'}); }
+    });
+  });
+
+  var sections = ['summary','experience','projects','skills','certs','contact']
+    .map(function(id){ return document.getElementById(id); })
+    .filter(Boolean);
+
+  var stages = Array.from(document.querySelectorAll('.pstage'));
+  var lines = Array.from(document.querySelectorAll('.pline'));
+
+  function updatePipeline(){
+    var scrollPos = window.scrollY + 140;
+    var activeIndex = 0;
+    sections.forEach(function(sec, i){
+      if(sec.offsetTop <= scrollPos){ activeIndex = i; }
+    });
+    stages.forEach(function(stage, i){
+      stage.classList.remove('active','done');
+      if(i < activeIndex){ stage.classList.add('done'); }
+      else if(i === activeIndex){ stage.classList.add('active'); }
+    });
+    lines.forEach(function(line, i){
+      line.classList.toggle('done', i < activeIndex);
+    });
+  }
+  window.addEventListener('scroll', updatePipeline, {passive:true});
+  updatePipeline();
+
+  document.querySelectorAll('.copy-btn').forEach(function(btn){
+    btn.addEventListener('click', function(e){
+      e.preventDefault();
+      var text = btn.dataset.copy;
+      navigator.clipboard.writeText(text).then(function(){
+        var orig = btn.textContent;
+        btn.textContent = 'copied';
+        setTimeout(function(){ btn.textContent = orig; }, 1500);
+      });
+    });
+  });
+</script>
+
+</body>
+</html>
